@@ -83,27 +83,11 @@ if (copyCanvaLinkBtn) {
 const animationsCatalog = {
   ep1: {
     code: 'ARQUIVO: RICHARD_VINHETA_01.MP4',
-    kicker: 'VINHETA EDUCATIVA 01 / 03',
+    kicker: 'VINHETA EDUCATIVA 01 / 01',
     title: 'Animação 01 — O Ambiente Compartilhado',
     desc: 'Richard está em sua rotina quando a fumaça de terceiros invade o espaço coletivo, demonstrando como ocorre a inalação involuntária.',
     src: 'assets/animacao-01.mp4',
     downloadName: 'O-Mundo-de-Richard-Animacao-01.mp4'
-  },
-  ep2: {
-    code: 'ARQUIVO: RICHARD_VINHETA_02.MP4',
-    kicker: 'VINHETA EDUCATIVA 02 / 03',
-    title: 'Animação 02 — Fumaça Sem Filtro',
-    desc: 'Demonstração visual de como a fumaça da ponta acesa se espalha diretamente pelo ambiente com alta concentração de toxinas.',
-    src: 'assets/animacao-02.mp4',
-    downloadName: 'O-Mundo-de-Richard-Animacao-02.mp4'
-  },
-  ep3: {
-    code: 'ARQUIVO: RICHARD_VINHETA_03.MP4',
-    kicker: 'VINHETA EDUCATIVA 03 / 03',
-    title: 'Animação 03 — Intervalo Consciente',
-    desc: 'Alerta inspirado nos intervalos clássicos da TV sobre o respeito a quem escolheu respirar ar limpo em locais abertos ou fechados.',
-    src: 'assets/animacao-03.mp4',
-    downloadName: 'O-Mundo-de-Richard-Animacao-03.mp4'
   }
 };
 
@@ -118,6 +102,14 @@ const animActiveKicker = document.getElementById('animActiveKicker');
 const animActiveTitle = document.getElementById('animActiveTitle');
 const animActiveDesc = document.getElementById('animActiveDesc');
 const animDownloadPrimary = document.getElementById('animDownloadPrimary');
+
+function hideAnimPlaceholder() {
+  if (animPlaceholder) animPlaceholder.hidden = true;
+}
+
+function showAnimPlaceholder() {
+  if (animPlaceholder) animPlaceholder.hidden = false;
+}
 
 function selectAnimation(animKey) {
   const item = animationsCatalog[animKey];
@@ -144,20 +136,25 @@ function selectAnimation(animKey) {
   }
 
   if (animVideoPlayer && animVideoSource) {
-    if (animPlaceholder) animPlaceholder.hidden = false;
+    hideAnimPlaceholder();
     animVideoSource.src = item.src;
     animVideoPlayer.load();
   }
 }
 
 if (animVideoPlayer) {
-  animVideoPlayer.addEventListener('loadeddata', () => {
-    if (animPlaceholder) animPlaceholder.hidden = true;
-  });
+  if (animVideoPlayer.readyState >= 1) {
+    hideAnimPlaceholder();
+  }
 
-  animVideoPlayer.addEventListener('error', () => {
-    if (animPlaceholder) animPlaceholder.hidden = false;
-  });
+  animVideoPlayer.addEventListener('loadedmetadata', hideAnimPlaceholder);
+  animVideoPlayer.addEventListener('loadeddata', hideAnimPlaceholder);
+  animVideoPlayer.addEventListener('canplay', hideAnimPlaceholder);
+  animVideoPlayer.addEventListener('error', showAnimPlaceholder);
+}
+
+if (animVideoSource) {
+  animVideoSource.addEventListener('error', showAnimPlaceholder);
 }
 
 animTabs.forEach((tab) => {
