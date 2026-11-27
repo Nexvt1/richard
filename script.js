@@ -20,6 +20,149 @@ if (mobileMenuBtn && navLinks) {
   });
 }
 
+// Tela Cheia (Desktop + iPad 6 / iPadOS Safari WebKit)
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+if (fullscreenBtn) {
+  let toastTimeout = null;
+
+  function getFullscreenElement() {
+    return (
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement ||
+      null
+    );
+  }
+
+  function showFullscreenToast(message) {
+    let toast = document.getElementById('fullscreenToast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'fullscreenToast';
+      toast.className = 'fullscreen-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+
+    toast.textContent = message;
+    toast.classList.add('visible');
+
+    if (toastTimeout) {
+      clearTimeout(toastTimeout);
+    }
+    toastTimeout = setTimeout(() => {
+      toast.classList.remove('visible');
+    }, 4500);
+  }
+
+  function updateFullscreenUI() {
+    const isFs = Boolean(getFullscreenElement());
+    const icon = fullscreenBtn.querySelector('i');
+
+    fullscreenBtn.classList.toggle('is-fullscreen', isFs);
+    fullscreenBtn.setAttribute('aria-pressed', String(isFs));
+    fullscreenBtn.setAttribute(
+      'aria-label',
+      isFs ? 'Sair da tela cheia' : 'Ativar tela cheia'
+    );
+    fullscreenBtn.setAttribute(
+      'title',
+      isFs ? 'Sair da tela cheia' : 'Tela cheia'
+    );
+
+    if (icon) {
+      icon.classList.toggle('fa-expand', !isFs);
+      icon.classList.toggle('fa-compress', isFs);
+    }
+  }
+
+  function enterFullscreen() {
+    const el = document.documentElement;
+    const requestFn =
+      el.requestFullscreen ||
+      el.webkitRequestFullscreen ||
+      el.mozRequestFullScreen ||
+      el.msRequestFullscreen;
+
+    if (!requestFn) {
+      showFullscreenToast(
+        'Tela cheia não suportada neste navegador. No iPad, abra no Safari ou use "Adicionar à Tela de Início".'
+      );
+      return;
+    }
+
+    try {
+      const result = requestFn.call(el);
+      if (result && typeof result.catch === 'function') {
+        result.catch(() => {
+          showFullscreenToast(
+            'Não foi possível ativar tela cheia. No iPad, abra no Safari para usar tela cheia.'
+          );
+        });
+      }
+    } catch {
+      showFullscreenToast(
+        'Não foi possível ativar tela cheia neste navegador.'
+      );
+    }
+  }
+
+  function exitFullscreen() {
+    const exitFn =
+      document.exitFullscreen ||
+      document.webkitExitFullscreen ||
+      document.webkitCancelFullScreen ||
+      document.mozCancelFullScreen ||
+      document.msExitFullscreen;
+
+    if (!exitFn) return;
+
+    try {
+      const result = exitFn.call(document);
+      if (result && typeof result.catch === 'function') {
+        result.catch(() => {});
+      }
+    } catch {
+      // Ignora erro caso já tenha saído da tela cheia
+    }
+  }
+
+  fullscreenBtn.addEventListener('click', () => {
+    if (navLinks) {
+      navLinks.classList.remove('open');
+    }
+
+    if (getFullscreenElement()) {
+      exitFullscreen();
+    } else {
+      enterFullscreen();
+    }
+  });
+
+  [
+    'fullscreenchange',
+    'webkitfullscreenchange',
+    'mozfullscreenchange',
+    'MSFullscreenChange'
+  ].forEach((eventName) => {
+    document.addEventListener(eventName, updateFullscreenUI);
+  });
+
+  ['fullscreenerror', 'webkitfullscreenerror'].forEach((eventName) => {
+    document.addEventListener(eventName, () => {
+      updateFullscreenUI();
+      showFullscreenToast(
+        'Não foi possível ativar tela cheia. No iPad, utilize o navegador Safari.'
+      );
+    });
+  });
+
+  updateFullscreenUI();
+}
+
 const explorerTabs = document.querySelectorAll('.explorer-tab');
 const explorerPanes = document.querySelectorAll('.explorer-pane');
 

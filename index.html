@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>O Mundo de Richard — Tabagismo Passivo</title>
   <meta name="description" content="Projeto de conscientização sobre o Tabagismo Passivo através de animações didáticas inspiradas nos comerciais educativos de intervalo da TV." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body id="topo">
@@ -30,9 +33,21 @@
         <a href="#animacoes"><span class="nav-num">05</span> Animação</a>
         <a href="#quiz"><span class="nav-num">06</span> Quiz</a>
         <a href="#equipe"><span class="nav-num">07</span> Equipe</a>
-        <a href="https://canva.link/mxvk9bwclhakq3s" target="_blank" rel="noopener noreferrer" class="nav-cta">
-          Apresentação Canva ↗
-        </a>
+        <div class="nav-actions">
+          <a href="https://canva.link/mxvk9bwclhakq3s" target="_blank" rel="noopener noreferrer" class="nav-cta">
+            Apresentação Canva ↗
+          </a>
+          <button
+            type="button"
+            class="fullscreen-btn"
+            id="fullscreenBtn"
+            aria-label="Ativar tela cheia"
+            aria-pressed="false"
+            title="Tela cheia"
+          >
+            <i class="fa-solid fa-expand" aria-hidden="true"></i>
+          </button>
+        </div>
       </nav>
     </div>
   </header>
