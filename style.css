@@ -58,9 +58,9 @@ body {
 
 .grid-container {
   width: 100%;
-  max-width: min(1240px, 96vw);
+  max-width: min(1240px, 98vw);
   margin: 0 auto;
-  padding: 0 clamp(0.9rem, 2.2vw, 2rem);
+  padding: 0 clamp(0.65rem, 1.5vw, 2rem);
 }
 
 .section-block {
@@ -1533,12 +1533,8 @@ body.video-pseudo-fs-open {
 }
 
 @media (max-width: 1180px) {
-  .brand-code {
-    display: none;
-  }
-
   .nav-links-group {
-    gap: clamp(0.35rem, 0.75vw, 0.85rem);
+    gap: clamp(0.32rem, 0.7vw, 0.85rem);
   }
 }
 
