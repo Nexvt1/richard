@@ -64,7 +64,7 @@ body {
 }
 
 .section-block {
-  padding: clamp(3rem, 7vh, 5.5rem) 0;
+  padding: clamp(4.5rem, 10vh, 7.5rem) 0;
   border-bottom: 1.5px solid var(--rule-strong);
 }
 
@@ -377,7 +377,7 @@ body {
 }
 
 .hero-section {
-  padding: clamp(2.5rem, 6vh, 4.5rem) 0 clamp(3rem, 6.5vh, 5rem);
+  padding: clamp(3.25rem, 7.5vh, 5.5rem) 0 clamp(4.25rem, 9.5vh, 6.5rem);
   border-bottom: 1.5px solid var(--rule-strong);
 }
 
