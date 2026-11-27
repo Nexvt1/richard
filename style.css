@@ -1035,6 +1035,229 @@ body {
   height: 100%;
   object-fit: contain;
   display: block;
+  cursor: pointer;
+}
+
+/* Controles customizados do player (Desktop + iPad 6 Tela Cheia) */
+.video-center-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  width: 68px;
+  height: 68px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(13, 15, 18, 0.85);
+  color: var(--text-on-dark);
+  border: 2px solid var(--richard-cyan);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.2s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.video-center-play:hover {
+  background-color: var(--richard-cyan);
+  color: var(--bg-ink);
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.anim-viewport.is-playing .video-center-play {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.video-fs-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: max(0.9rem, env(safe-area-inset-top)) 1.25rem 1.25rem;
+  background: linear-gradient(180deg, rgba(7, 9, 11, 0.9) 0%, rgba(7, 9, 11, 0) 100%);
+  transition: opacity 0.25s ease;
+}
+
+.video-fs-title {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-on-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.video-loop-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 0.95rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-on-dark);
+  background-color: rgba(13, 15, 18, 0.85);
+  border: 1.5px solid var(--text-on-dark);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.video-loop-pill:hover {
+  border-color: var(--richard-cyan);
+  color: var(--richard-cyan);
+}
+
+.video-loop-pill.is-active {
+  background-color: var(--richard-cyan);
+  border-color: var(--richard-cyan);
+  color: var(--bg-ink);
+}
+
+.video-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 1.4rem 0.9rem max(0.65rem, env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, rgba(7, 9, 11, 0.94) 0%, rgba(7, 9, 11, 0.7) 65%, rgba(7, 9, 11, 0) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: opacity 0.25s ease;
+}
+
+.video-progress-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.video-seek-bar {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--richard-cyan);
+  cursor: pointer;
+  margin: 0;
+}
+
+.video-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.video-controls-left,
+.video-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.vc-btn {
+  appearance: none;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background-color: rgba(13, 15, 18, 0.78);
+  color: var(--text-on-dark);
+  border: 1.5px solid rgba(246, 245, 240, 0.35);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vc-btn:hover {
+  border-color: var(--richard-cyan);
+  color: var(--richard-cyan);
+}
+
+.vc-btn.is-active {
+  background-color: var(--richard-cyan);
+  border-color: var(--richard-cyan);
+  color: var(--bg-ink);
+}
+
+.vc-btn-label {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.video-time {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-on-dark);
+  white-space: nowrap;
+  padding: 0 0.25rem;
+}
+
+/* Estado de Tela Cheia (Nativo Fullscreen API + Pseudo-Fullscreen fallback para iPad 6) */
+.anim-viewport:fullscreen,
+.anim-viewport:-webkit-full-screen,
+.anim-viewport.is-video-fullscreen,
+.anim-viewport.is-pseudo-fullscreen {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  aspect-ratio: auto;
+  border: none;
+  background-color: #000000;
+}
+
+.anim-viewport.is-pseudo-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+
+.anim-viewport:fullscreen .video-fs-topbar,
+.anim-viewport:-webkit-full-screen .video-fs-topbar,
+.anim-viewport.is-video-fullscreen .video-fs-topbar,
+.anim-viewport.is-pseudo-fullscreen .video-fs-topbar {
+  display: flex;
+}
+
+.anim-viewport:fullscreen .vc-btn,
+.anim-viewport:-webkit-full-screen .vc-btn,
+.anim-viewport.is-video-fullscreen .vc-btn,
+.anim-viewport.is-pseudo-fullscreen .vc-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.anim-viewport.controls-hidden .video-controls,
+.anim-viewport.controls-hidden .video-fs-topbar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.video-pseudo-fs-open {
+  overflow: hidden;
+  touch-action: none;
 }
 
 .anim-placeholder {

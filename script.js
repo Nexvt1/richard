@@ -236,6 +236,7 @@ const animationsCatalog = {
 
 const animTabs = document.querySelectorAll('.anim-tab');
 const animStageCode = document.getElementById('animStageCode');
+const animViewport = document.getElementById('animViewport');
 const animVideoPlayer = document.getElementById('animVideoPlayer');
 const animVideoSource = document.getElementById('animVideoSource');
 const animPlaceholder = document.getElementById('animPlaceholder');
@@ -245,6 +246,7 @@ const animActiveKicker = document.getElementById('animActiveKicker');
 const animActiveTitle = document.getElementById('animActiveTitle');
 const animActiveDesc = document.getElementById('animActiveDesc');
 const animDownloadPrimary = document.getElementById('animDownloadPrimary');
+const videoFsTitle = document.getElementById('videoFsTitle');
 
 function hideAnimPlaceholder() {
   if (animPlaceholder) animPlaceholder.hidden = true;
@@ -268,6 +270,7 @@ function selectAnimation(animKey) {
   if (animActiveKicker) animActiveKicker.textContent = item.kicker;
   if (animActiveTitle) animActiveTitle.textContent = item.title;
   if (animActiveDesc) animActiveDesc.textContent = item.desc;
+  if (videoFsTitle) videoFsTitle.textContent = item.title;
   if (animPlaceholderTitle) animPlaceholderTitle.textContent = item.title;
   if (animPlaceholderHint) {
     animPlaceholderHint.innerHTML = `Coloque o arquivo <code>${item.src}</code> na pasta do projeto para visualizar no player.`;
@@ -306,6 +309,344 @@ animTabs.forEach((tab) => {
     selectAnimation(animKey);
   });
 });
+
+// Player customizado com Tela Cheia + Loop compatível com iPad 6 (iPadOS Safari/WebKit)
+if (animViewport && animVideoPlayer) {
+  const videoCenterPlayBtn = document.getElementById('videoCenterPlayBtn');
+  const videoPlayPauseBtn = document.getElementById('videoPlayPauseBtn');
+  const videoMuteBtn = document.getElementById('videoMuteBtn');
+  const videoSeekBar = document.getElementById('videoSeekBar');
+  const videoTimeDisplay = document.getElementById('videoTimeDisplay');
+  const videoLoopBtn = document.getElementById('videoLoopBtn');
+  const videoFsLoopBtn = document.getElementById('videoFsLoopBtn');
+  const videoFullscreenBtn = document.getElementById('videoFullscreenBtn');
+
+  let isLooping = false;
+  let isPseudoFullscreen = false;
+  let isSeeking = false;
+  let controlsHideTimer = null;
+
+  function getActiveFullscreenEl() {
+    return (
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement ||
+      null
+    );
+  }
+
+  function isVideoInFullscreen() {
+    return isPseudoFullscreen || getActiveFullscreenEl() === animViewport;
+  }
+
+  function formatVideoTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function updateTimeUI() {
+    const current = animVideoPlayer.currentTime || 0;
+    const duration = animVideoPlayer.duration || 0;
+    if (videoTimeDisplay) {
+      videoTimeDisplay.textContent = `${formatVideoTime(current)} / ${formatVideoTime(duration)}`;
+    }
+    if (videoSeekBar && !isSeeking && duration > 0) {
+      videoSeekBar.value = String((current / duration) * 100);
+    }
+  }
+
+  function updatePlayUI() {
+    const playing = !animVideoPlayer.paused && !animVideoPlayer.ended;
+    animViewport.classList.toggle('is-playing', playing);
+    if (videoPlayPauseBtn) {
+      const icon = videoPlayPauseBtn.querySelector('i');
+      if (icon) {
+        icon.classList.toggle('fa-play', !playing);
+        icon.classList.toggle('fa-pause', playing);
+      }
+      videoPlayPauseBtn.setAttribute('aria-label', playing ? 'Pausar' : 'Reproduzir');
+    }
+    if (!playing) {
+      showControlsTemporarily(false);
+    } else if (isVideoInFullscreen()) {
+      showControlsTemporarily(true);
+    }
+  }
+
+  function updateMuteUI() {
+    if (!videoMuteBtn) return;
+    const muted = animVideoPlayer.muted || animVideoPlayer.volume === 0;
+    const icon = videoMuteBtn.querySelector('i');
+    if (icon) {
+      icon.classList.toggle('fa-volume-xmark', muted);
+      icon.classList.toggle('fa-volume-high', !muted);
+    }
+    videoMuteBtn.setAttribute('aria-label', muted ? 'Ativar áudio' : 'Silenciar');
+  }
+
+  function setLoopState(enabled) {
+    isLooping = Boolean(enabled);
+    animVideoPlayer.loop = isLooping;
+
+    if (videoLoopBtn) {
+      videoLoopBtn.classList.toggle('is-active', isLooping);
+      videoLoopBtn.setAttribute('aria-pressed', String(isLooping));
+      videoLoopBtn.setAttribute(
+        'aria-label',
+        isLooping ? 'Desativar loop do vídeo' : 'Ativar loop do vídeo'
+      );
+      const label = videoLoopBtn.querySelector('.vc-btn-label');
+      if (label) label.textContent = isLooping ? 'Loop ON' : 'Loop';
+    }
+
+    if (videoFsLoopBtn) {
+      videoFsLoopBtn.classList.toggle('is-active', isLooping);
+      videoFsLoopBtn.setAttribute('aria-pressed', String(isLooping));
+      videoFsLoopBtn.setAttribute(
+        'aria-label',
+        isLooping ? 'Desativar loop do vídeo' : 'Ativar loop do vídeo'
+      );
+      const label = videoFsLoopBtn.querySelector('span');
+      if (label) label.textContent = isLooping ? 'Loop: ON' : 'Loop: OFF';
+    }
+  }
+
+  function showControlsTemporarily(autoHide = true) {
+    animViewport.classList.remove('controls-hidden');
+    if (controlsHideTimer) {
+      clearTimeout(controlsHideTimer);
+      controlsHideTimer = null;
+    }
+    if (autoHide && isVideoInFullscreen() && !animVideoPlayer.paused) {
+      controlsHideTimer = setTimeout(() => {
+        if (isVideoInFullscreen() && !animVideoPlayer.paused) {
+          animViewport.classList.add('controls-hidden');
+        }
+      }, 3000);
+    }
+  }
+
+  function updateVideoFullscreenUI() {
+    const fsActive = isVideoInFullscreen();
+    animViewport.classList.toggle('is-video-fullscreen', fsActive);
+    animViewport.classList.toggle('is-pseudo-fullscreen', isPseudoFullscreen);
+    document.body.classList.toggle('video-pseudo-fs-open', isPseudoFullscreen);
+
+    if (videoFullscreenBtn) {
+      const icon = videoFullscreenBtn.querySelector('i');
+      videoFullscreenBtn.setAttribute('aria-pressed', String(fsActive));
+      videoFullscreenBtn.setAttribute(
+        'aria-label',
+        fsActive ? 'Sair da tela cheia do vídeo' : 'Tela cheia do vídeo'
+      );
+      videoFullscreenBtn.setAttribute(
+        'title',
+        fsActive ? 'Sair da tela cheia' : 'Tela cheia'
+      );
+      if (icon) {
+        icon.classList.toggle('fa-expand', !fsActive);
+        icon.classList.toggle('fa-compress', fsActive);
+      }
+    }
+
+    showControlsTemporarily(fsActive && !animVideoPlayer.paused);
+  }
+
+  function enterPseudoFullscreen() {
+    isPseudoFullscreen = true;
+    updateVideoFullscreenUI();
+  }
+
+  function exitPseudoFullscreen() {
+    isPseudoFullscreen = false;
+    updateVideoFullscreenUI();
+  }
+
+  function enterVideoFullscreen() {
+    const currentFs = getActiveFullscreenEl();
+
+    // Se a página inteira já estiver em tela cheia (ex.: botão do topo no iPad),
+    // expande o container do vídeo sobre a viewport sem sair da tela cheia da página.
+    if (currentFs && currentFs !== animViewport) {
+      enterPseudoFullscreen();
+      return;
+    }
+
+    const requestFn =
+      animViewport.requestFullscreen ||
+      animViewport.webkitRequestFullscreen ||
+      animViewport.mozRequestFullScreen ||
+      animViewport.msRequestFullscreen;
+
+    if (!requestFn) {
+      enterPseudoFullscreen();
+      return;
+    }
+
+    try {
+      const result = requestFn.call(animViewport);
+      if (result && typeof result.catch === 'function') {
+        result.catch(() => {
+          enterPseudoFullscreen();
+        });
+      }
+    } catch {
+      enterPseudoFullscreen();
+    }
+  }
+
+  function exitVideoFullscreen() {
+    if (isPseudoFullscreen) {
+      exitPseudoFullscreen();
+      return;
+    }
+
+    const exitFn =
+      document.exitFullscreen ||
+      document.webkitExitFullscreen ||
+      document.webkitCancelFullScreen ||
+      document.mozCancelFullScreen ||
+      document.msExitFullscreen;
+
+    if (exitFn && getActiveFullscreenEl() === animViewport) {
+      try {
+        const result = exitFn.call(document);
+        if (result && typeof result.catch === 'function') {
+          result.catch(() => {});
+        }
+      } catch {
+        // Ignora erro ao sair
+      }
+    }
+  }
+
+  function togglePlay() {
+    if (animVideoPlayer.paused || animVideoPlayer.ended) {
+      animVideoPlayer.play().catch(() => {});
+    } else {
+      animVideoPlayer.pause();
+    }
+  }
+
+  if (videoCenterPlayBtn) {
+    videoCenterPlayBtn.addEventListener('click', togglePlay);
+  }
+  if (videoPlayPauseBtn) {
+    videoPlayPauseBtn.addEventListener('click', togglePlay);
+  }
+
+  animVideoPlayer.addEventListener('click', () => {
+    if (isVideoInFullscreen() && animViewport.classList.contains('controls-hidden')) {
+      showControlsTemporarily(true);
+      return;
+    }
+    togglePlay();
+  });
+
+  if (videoMuteBtn) {
+    videoMuteBtn.addEventListener('click', () => {
+      animVideoPlayer.muted = !animVideoPlayer.muted;
+      updateMuteUI();
+      showControlsTemporarily(true);
+    });
+  }
+
+  if (videoSeekBar) {
+    videoSeekBar.addEventListener('input', () => {
+      isSeeking = true;
+      const duration = animVideoPlayer.duration || 0;
+      if (duration > 0) {
+        animVideoPlayer.currentTime = (Number(videoSeekBar.value) / 100) * duration;
+      }
+      showControlsTemporarily(true);
+    });
+    videoSeekBar.addEventListener('change', () => {
+      isSeeking = false;
+    });
+  }
+
+  if (videoLoopBtn) {
+    videoLoopBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setLoopState(!isLooping);
+      showControlsTemporarily(true);
+    });
+  }
+
+  if (videoFsLoopBtn) {
+    videoFsLoopBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setLoopState(!isLooping);
+      showControlsTemporarily(true);
+    });
+  }
+
+  if (videoFullscreenBtn) {
+    videoFullscreenBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isVideoInFullscreen()) {
+        exitVideoFullscreen();
+      } else {
+        enterVideoFullscreen();
+      }
+    });
+  }
+
+  // Fallback explícito de loop no evento ended (garante repetição contínua no iPadOS WebKit)
+  animVideoPlayer.addEventListener('ended', () => {
+    if (isLooping) {
+      animVideoPlayer.currentTime = 0;
+      animVideoPlayer.play().catch(() => {});
+    } else {
+      updatePlayUI();
+    }
+  });
+
+  animVideoPlayer.addEventListener('play', updatePlayUI);
+  animVideoPlayer.addEventListener('pause', updatePlayUI);
+  animVideoPlayer.addEventListener('timeupdate', updateTimeUI);
+  animVideoPlayer.addEventListener('loadedmetadata', updateTimeUI);
+  animVideoPlayer.addEventListener('volumechange', updateMuteUI);
+
+  animViewport.addEventListener('mousemove', () => {
+    if (isVideoInFullscreen()) {
+      showControlsTemporarily(true);
+    }
+  });
+
+  animViewport.addEventListener(
+    'touchstart',
+    () => {
+      if (isVideoInFullscreen()) {
+        showControlsTemporarily(true);
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isPseudoFullscreen) {
+      exitPseudoFullscreen();
+    }
+  });
+
+  [
+    'fullscreenchange',
+    'webkitfullscreenchange',
+    'mozfullscreenchange',
+    'MSFullscreenChange'
+  ].forEach((eventName) => {
+    document.addEventListener(eventName, updateVideoFullscreenUI);
+  });
+
+  setLoopState(false);
+  updateMuteUI();
+  updatePlayUI();
+  updateTimeUI();
+}
 
 const quizQuestions = [
   {

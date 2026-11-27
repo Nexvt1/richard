@@ -466,14 +466,101 @@
                 <video
                   id="animVideoPlayer"
                   class="anim-video"
-                  controls
                   playsinline
+                  webkit-playsinline
                   preload="auto"
                   poster="assets/logo-richard.png"
                 >
                   <source id="animVideoSource" src="assets/animacao-01.mp4" type="video/mp4" />
                   Seu navegador não suporta a reprodução de vídeo HTML5.
                 </video>
+
+                <button
+                  type="button"
+                  class="video-center-play"
+                  id="videoCenterPlayBtn"
+                  aria-label="Reproduzir animação"
+                >
+                  <i class="fa-solid fa-play" aria-hidden="true"></i>
+                </button>
+
+                <div class="video-fs-topbar" id="videoFsTopbar">
+                  <span class="video-fs-title" id="videoFsTitle">Animação 01 — O Ambiente Compartilhado</span>
+                  <button
+                    type="button"
+                    class="video-loop-pill"
+                    id="videoFsLoopBtn"
+                    aria-label="Ativar loop do vídeo"
+                    aria-pressed="false"
+                    title="Repetir vídeo em loop"
+                  >
+                    <i class="fa-solid fa-repeat" aria-hidden="true"></i>
+                    <span>Loop: OFF</span>
+                  </button>
+                </div>
+
+                <div class="video-controls" id="videoControls">
+                  <div class="video-progress-wrap">
+                    <input
+                      type="range"
+                      id="videoSeekBar"
+                      class="video-seek-bar"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      value="0"
+                      aria-label="Progresso do vídeo"
+                    />
+                  </div>
+
+                  <div class="video-controls-row">
+                    <div class="video-controls-left">
+                      <button
+                        type="button"
+                        class="vc-btn"
+                        id="videoPlayPauseBtn"
+                        aria-label="Reproduzir"
+                        title="Reproduzir / Pausar"
+                      >
+                        <i class="fa-solid fa-play" aria-hidden="true"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="vc-btn"
+                        id="videoMuteBtn"
+                        aria-label="Silenciar"
+                        title="Áudio"
+                      >
+                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                      </button>
+                      <span class="video-time" id="videoTimeDisplay">00:00 / 00:00</span>
+                    </div>
+
+                    <div class="video-controls-right">
+                      <button
+                        type="button"
+                        class="vc-btn vc-loop-btn"
+                        id="videoLoopBtn"
+                        aria-label="Ativar loop do vídeo"
+                        aria-pressed="false"
+                        title="Repetir em loop"
+                      >
+                        <i class="fa-solid fa-repeat" aria-hidden="true"></i>
+                        <span class="vc-btn-label">Loop</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="vc-btn"
+                        id="videoFullscreenBtn"
+                        aria-label="Tela cheia do vídeo"
+                        aria-pressed="false"
+                        title="Tela cheia"
+                      >
+                        <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
 
                 <div class="anim-placeholder" id="animPlaceholder" hidden>
                   <img src="assets/logo-richard.png" alt="Prévia O Mundo de Richard" class="anim-placeholder-img" />
