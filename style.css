@@ -156,7 +156,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(0.6rem, 1.4vw, 1.5rem);
+  gap: clamp(0.5rem, 1.2vw, 1.5rem);
   height: clamp(56px, 7.8vh, 72px);
 }
 
@@ -184,29 +184,39 @@ body {
 .brand-name {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(0.82rem, 1.02vw, 1.05rem);
+  font-size: clamp(0.78rem, 0.98vw, 1.05rem);
   letter-spacing: -0.02em;
   line-height: 1.1;
   white-space: nowrap;
 }
 
 .site-nav {
+  flex: 1;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: clamp(0.45rem, 1.05vw, 1.35rem);
+  justify-content: space-between;
+  gap: clamp(0.45rem, 1vw, 1.25rem);
+  min-width: 0;
+}
+
+.nav-links-group {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.38rem, 0.85vw, 1.25rem);
   min-width: 0;
 }
 
 .site-nav a:not(.nav-cta) {
   text-decoration: none;
   color: var(--text-ink);
-  font-size: clamp(0.7rem, 0.84vw, 0.88rem);
+  font-size: clamp(0.68rem, 0.82vw, 0.88rem);
   font-weight: 500;
   line-height: 1.2;
   display: inline-flex;
   align-items: baseline;
-  gap: clamp(0.16rem, 0.26vw, 0.3rem);
+  gap: clamp(0.14rem, 0.22vw, 0.28rem);
   padding: clamp(0.18rem, 0.35vh, 0.28rem) 0;
   border-bottom: 2px solid transparent;
   white-space: nowrap;
@@ -220,7 +230,7 @@ body {
 
 .nav-num {
   font-family: var(--font-mono);
-  font-size: clamp(0.6rem, 0.68vw, 0.72rem);
+  font-size: clamp(0.56rem, 0.65vw, 0.72rem);
   color: var(--text-muted);
 }
 
@@ -1527,12 +1537,8 @@ body.video-pseudo-fs-open {
     display: none;
   }
 
-  .nav-num {
-    display: none;
-  }
-
-  .site-nav {
-    gap: clamp(0.5rem, 1.15vw, 1rem);
+  .nav-links-group {
+    gap: clamp(0.35rem, 0.75vw, 0.85rem);
   }
 }
 
@@ -1617,6 +1623,15 @@ body.video-pseudo-fs-open {
     align-items: flex-start;
     padding: clamp(1rem, 2.5vh, 1.5rem) clamp(1rem, 3vw, 2rem);
     gap: clamp(0.7rem, 1.8vh, 1rem);
+  }
+
+  .nav-links-group {
+    flex: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: clamp(0.65rem, 1.6vh, 0.95rem);
   }
 
   .site-nav a:not(.nav-cta) {
