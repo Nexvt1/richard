@@ -1115,37 +1115,6 @@ body {
   text-overflow: ellipsis;
 }
 
-.video-loop-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.45rem 0.95rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-on-dark);
-  background-color: rgba(13, 15, 18, 0.85);
-  border: 1.5px solid var(--text-on-dark);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.video-loop-pill:hover {
-  border-color: var(--richard-cyan);
-  color: var(--richard-cyan);
-}
-
-.video-loop-pill.is-active {
-  background-color: var(--richard-cyan);
-  border-color: var(--richard-cyan);
-  color: var(--bg-ink);
-}
-
 .video-controls {
   position: absolute;
   left: 0;

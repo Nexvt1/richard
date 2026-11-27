@@ -318,7 +318,6 @@ if (animViewport && animVideoPlayer) {
   const videoSeekBar = document.getElementById('videoSeekBar');
   const videoTimeDisplay = document.getElementById('videoTimeDisplay');
   const videoLoopBtn = document.getElementById('videoLoopBtn');
-  const videoFsLoopBtn = document.getElementById('videoFsLoopBtn');
   const videoFullscreenBtn = document.getElementById('videoFullscreenBtn');
 
   let isLooping = false;
@@ -400,17 +399,6 @@ if (animViewport && animVideoPlayer) {
       );
       const label = videoLoopBtn.querySelector('.vc-btn-label');
       if (label) label.textContent = isLooping ? 'Loop ON' : 'Loop';
-    }
-
-    if (videoFsLoopBtn) {
-      videoFsLoopBtn.classList.toggle('is-active', isLooping);
-      videoFsLoopBtn.setAttribute('aria-pressed', String(isLooping));
-      videoFsLoopBtn.setAttribute(
-        'aria-label',
-        isLooping ? 'Desativar loop do vídeo' : 'Ativar loop do vídeo'
-      );
-      const label = videoFsLoopBtn.querySelector('span');
-      if (label) label.textContent = isLooping ? 'Loop: ON' : 'Loop: OFF';
     }
   }
 
@@ -570,14 +558,6 @@ if (animViewport && animVideoPlayer) {
 
   if (videoLoopBtn) {
     videoLoopBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setLoopState(!isLooping);
-      showControlsTemporarily(true);
-    });
-  }
-
-  if (videoFsLoopBtn) {
-    videoFsLoopBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       setLoopState(!isLooping);
       showControlsTemporarily(true);
